@@ -26,25 +26,18 @@ env:
 
 jobs:
   code-checks:
+    name: Run Code Checks
     permissions:
       contents: read
       pull-requests: read
-    uses: ./.github/workflows/checks.yml
+    uses: ./.github/workflows/ci.yml
     with:
-      run_lint: true
+      full_lint: true
       force_all_checks: true
-      run_package_compat: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_matrix) }}
+      skip_tach: false
+      python_versions: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_matrix)) && '["3.9", "3.10", "3.11", "3.12", "3.13"]' || '["3.12"]' }}
+      check_package_compatibility: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_matrix) }}
       run_windows: ${{ github.event_name == 'workflow_dispatch' && (inputs.full_matrix || inputs.run_cross_platform) }}
       run_macos: ${{ github.event_name == 'workflow_dispatch' && (inputs.full_matrix || inputs.run_cross_platform) }}
-      use_tach: false
-      python_versions: >-
-        ${{
-          (
-            github.event_name == 'schedule' ||
-            (github.event_name == 'workflow_dispatch' && inputs.full_matrix)
-          ) &&
-          '["3.10", "3.11", "3.12", "3.13", "3.14"]' ||
-          '["3.10"]'
-        }}
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
